@@ -6,8 +6,6 @@ const findFilePath = require('./findFilePath');
 const getStatusHeadersAndStream = require('./getStatusHeadersAndStream');
 
 const server = http.createServer((req, res) => {
-    console.log(req.method, res.statusCode, req.url); //logger
-
     if (req.url === '/favicon.ico' || req.url.startsWith('/.well-known')) return;
 
     const filePathWithExtension = findFilePath(req, res);
@@ -17,6 +15,7 @@ const server = http.createServer((req, res) => {
     stream.on('error', () => {
         return res.end('404 Not Found');
     })
+    console.log(req.method, statusCode, req.url); //logger
     res.writeHead(statusCode, headers);
     stream.pipe(res);
 });
