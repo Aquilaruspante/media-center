@@ -5,7 +5,20 @@ function getStatusHeadersAndStream(req, filePathWithExtension) {
     let statusCode, headers, stream;
 
     const ext = path.extname(filePathWithExtension);
-    const contentType = ext === '.png' ? 'image/png' : 'video/mp4';
+
+    let contentType;
+
+    switch (ext) {
+        case '.png':
+            contentType = 'image/png';
+            break;
+        case '.jpg':
+            contentType = 'image/jpeg';
+            break;
+        case '.mp4':
+            contentType = 'video/mp4';
+            break;
+    }
 
     const stats = fs.statSync(filePathWithExtension);
     const fileSize = stats.size;

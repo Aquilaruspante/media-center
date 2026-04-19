@@ -10,6 +10,12 @@ const server = http.createServer((req, res) => {
 
     const filePathWithExtension = findFilePath(req, res);
 
+    if (!fs.existsSync(filePathWithExtension)) {
+        res.writeHead(404);
+        res.end('404 not found');
+        return;
+    }
+
     const { statusCode, headers, stream } = getStatusHeadersAndStream(req, filePathWithExtension);
 
     stream.on('error', () => {
