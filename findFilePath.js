@@ -23,7 +23,6 @@ function findFilePath(req, res) {
         return;
     }
 
-    // if the path doesn't match with a png then look for an mp4
     const  filePathWithExtension = findExtension(filePath);
 
     return filePathWithExtension;
