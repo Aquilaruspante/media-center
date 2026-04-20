@@ -6,7 +6,7 @@ function composeIndex() {
 
     for (let fileName of fileList) {
         const nameMinusExt = fileName.split('.')[0];
-        fileListString += `<a href=${nameMinusExt}>${fileName}</a>`;
+        fileListString += `<div><a href=${nameMinusExt}>${fileName}</a></div>`;
     }
 
     return fileListString;
