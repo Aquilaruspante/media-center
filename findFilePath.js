@@ -3,11 +3,10 @@ const fs = require('node:fs');
 
 function findExtension(filePath) {
     if (fs.existsSync(`${filePath}.png`)) {
-        console.log('png');
         return `${filePath}.png`;
-    } else if ((fs.existsSync(`${filePath}.jpg`))) {
+    } else if (fs.existsSync(`${filePath}.jpg`)) {
         return `${filePath}.jpg`;
-    } else {
+    } else if (fs.existsSync(`${filePath}.mp4`)) {
         return `${filePath}.mp4`;
     };
 };

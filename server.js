@@ -4,13 +4,20 @@ const os = require('node:os');
 const path = require('node:path');
 const findFilePath = require('./findFilePath');
 const getStatusHeadersAndStream = require('./getStatusHeadersAndStream');
+const composeIndex = require('./indexComposer');
 
 const server = http.createServer((req, res) => {
     if (req.url === '/favicon.ico' || req.url.startsWith('/.well-known')) return;
 
+    if (req.url === '/') {
+        res.writeHead(200, { 'Content-type': 'text/html' });
+        res.end(composeIndex());
+        return;
+    }
     const filePathWithExtension = findFilePath(req, res);
 
-    if (!fs.existsSync(filePathWithExtension)) {
+    if (req.url !== '/' && !fs.existsSync(filePathWithExtension)) {
+        console.log('here');
         res.writeHead(404);
         res.end('404 not found');
         return;
