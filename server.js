@@ -17,7 +17,6 @@ const server = http.createServer((req, res) => {
     const filePathWithExtension = findFilePath(req, res);
 
     if (req.url !== '/' && !fs.existsSync(filePathWithExtension)) {
-        console.log('here');
         res.writeHead(404);
         res.end('404 not found');
         return;
