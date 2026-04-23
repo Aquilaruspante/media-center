@@ -9,9 +9,34 @@ const composeIndex = require('./indexComposer');
 const server = http.createServer((req, res) => {
     if (req.url === '/favicon.ico' || req.url.startsWith('/.well-known')) return;
 
-    if (req.url === '/') {
+    if (req.method === 'POST' && req.url === '/') {
+        let body = [];
+        req.on('data', (chunk) => {
+            body.push(chunk);
+        });
+        req.on('end', () => {
+            const buffer = Buffer.concat(body);
+            const boundary = req.headers['content-type'].split('boundary=')[1];
+
+            const headerSection = buffer.slice(0, buffer.indexOf('\r\n\r\n')).toString();
+            const filename = headerSection.match(/filename="(.+?)"/)[1];
+
+            const start = buffer.indexOf('\r\n\r\n') + 4;
+            const end = buffer.lastIndexOf(`--${boundary}`) - 2;
+            const fileBuffer = buffer.slice(start, end);
+
+            fs.writeFileSync(`./files/${filename}`, fileBuffer);
+            console.log(req.method, 200, req.url);
+            res.writeHead(302, { Location: '/' });
+            res.end();
+        });
+        return;
+    };
+
+    if (req.url === '/' && req.method !== 'POST') {
         res.writeHead(200, { 'Content-type': 'text/html' });
         res.end(composeIndex());
+        console.log(req.method, 200, req.url);
         return;
     }
     const filePathWithExtension = findFilePath(req, res);

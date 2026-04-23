@@ -18,7 +18,10 @@ function getStatusHeadersAndStream(req, filePathWithExtension) {
         case '.mp4':
             contentType = 'video/mp4';
             break;
-    }
+        case '.webp':
+            contentType = 'image/webp';
+            break;
+    };
 
     const stats = fs.statSync(filePathWithExtension);
     const fileSize = stats.size;

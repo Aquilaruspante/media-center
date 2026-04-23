@@ -21,9 +21,9 @@ function composeIndex() {
     }
 
     fileListString += `
-                <form action="/" method="POST">
+                <form action="/" method="POST" enctype="multipart/form-data">
                     <label for="file">Add file</label>
-                    <input type="file">
+                    <input type="file" name="fileLoader" id="file">
                     <button type="submit">Upload</button>
                 </form>
             </body>

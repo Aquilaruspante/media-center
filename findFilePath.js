@@ -8,6 +8,8 @@ function findExtension(filePath) {
         return `${filePath}.jpg`;
     } else if (fs.existsSync(`${filePath}.mp4`)) {
         return `${filePath}.mp4`;
+    }  else if (fs.existsSync(`${filePath}.webp`)) {
+        return `${filePath}.webp`;
     };
 };
 
