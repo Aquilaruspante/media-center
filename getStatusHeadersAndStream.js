@@ -27,13 +27,7 @@ function getStatusHeadersAndStream(req, filePathWithExtension) {
     const fileSize = stats.size;
     const range = req.headers.range;
 
-    if (req.url === '/') {
-        statusCode = 200;
-        headers = {
-            'Content-type': 'text/html',
-        }
-        stream = fs.opendir('./');
-    } else if (range) {
+   if (range) {
         const [startStr, endStr] = range.replace(/bytes=/, '').split('-');
         const start = parseInt(startStr);
         const end = endStr ? parseInt(endStr) : fileSize - 1;
@@ -45,6 +39,7 @@ function getStatusHeadersAndStream(req, filePathWithExtension) {
             'Content-range': `bytes ${start}-${end}/${fileSize}`,
             'Accept-Ranges': 'bytes',
             'Content-Length': chunkSize,
+            'Connection': 'close'
         };
         stream = fs.createReadStream(filePathWithExtension, { start, end });
     } else {
@@ -53,6 +48,7 @@ function getStatusHeadersAndStream(req, filePathWithExtension) {
             'Content-type': contentType,
             'Accept-Ranges': 'bytes',
             'Content-length': fileSize,
+            'Connection': 'close'
         };
         stream = fs.createReadStream(filePathWithExtension);
     }; 
