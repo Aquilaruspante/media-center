@@ -29,10 +29,11 @@ const server = http.createServer((req, res) => {
                 const boundary = req.headers['content-type'].split('boundary=')[1];
 
                 composeArray(buffer, boundary);
-
+                let fileNames = [];
                 for (let file of fileArray) {
                     const headerSection = file.slice(0, file.indexOf('\r\n\r\n')).toString();
                     const filename = headerSection.match(/filename="(.+?)"/)[1];
+                    fileNames.push(filename);
 
                     const start = file.indexOf('\r\n\r\n') + 4;
                     const end = file.lastIndexOf(`--${boundary}`) - 2;
@@ -40,8 +41,7 @@ const server = http.createServer((req, res) => {
 
                     fs.writeFileSync(`./files/${filename}`, fileBuffer);
                 }
-
-                console.log(req.method, 200, req.url);
+                for (let filename of fileNames) console.log(req.method, 200, req.url, filename);
                 res.writeHead(302, { Location: '/' });
                 res.end();
             });
