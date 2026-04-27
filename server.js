@@ -9,6 +9,15 @@ const composeIndex = require('./indexComposer');
 const server = http.createServer((req, res) => {
     if (req.url === '/favicon.ico' || req.url.startsWith('/.well-known')) return;
 
+    let fileArray = [];
+    function composeArray(buffer, boundary) {
+        const bufferWithoutInitialBoundary = buffer.slice(boundary.length + 2);
+        const firstPart = bufferWithoutInitialBoundary.slice(0, bufferWithoutInitialBoundary.indexOf(boundary) + boundary.length);
+        fileArray.push(firstPart);
+        const rest = bufferWithoutInitialBoundary.slice(bufferWithoutInitialBoundary.indexOf(`--${boundary}`) + 6);
+        if (rest.length > boundary.length) composeArray(rest, boundary);
+    };
+
     if (req.method === 'POST' && req.url === '/') {
         try {
             let body = [];
@@ -19,14 +28,19 @@ const server = http.createServer((req, res) => {
                 const buffer = Buffer.concat(body);
                 const boundary = req.headers['content-type'].split('boundary=')[1];
 
-                const headerSection = buffer.slice(0, buffer.indexOf('\r\n\r\n')).toString();
-                const filename = headerSection.match(/filename="(.+?)"/)[1];
+                composeArray(buffer, boundary);
 
-                const start = buffer.indexOf('\r\n\r\n') + 4;
-                const end = buffer.lastIndexOf(`--${boundary}`) - 2;
-                const fileBuffer = buffer.slice(start, end);
+                for (let file of fileArray) {
+                    const headerSection = file.slice(0, file.indexOf('\r\n\r\n')).toString();
+                    const filename = headerSection.match(/filename="(.+?)"/)[1];
 
-                fs.writeFileSync(`./files/${filename}`, fileBuffer);
+                    const start = file.indexOf('\r\n\r\n') + 4;
+                    const end = file.lastIndexOf(`--${boundary}`) - 2;
+                    const fileBuffer = file.slice(start, end);
+
+                    fs.writeFileSync(`./files/${filename}`, fileBuffer);
+                }
+
                 console.log(req.method, 200, req.url);
                 res.writeHead(302, { Location: '/' });
                 res.end();
